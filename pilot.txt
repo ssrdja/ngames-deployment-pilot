@@ -1,0 +1,3 @@
+NGames cPanel Git deployment pilot
+VERSION=V1
+STATUS=READY

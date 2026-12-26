@@ -1,0 +1,22 @@
+---
+deployment:
+  tasks:
+    - >-
+      /bin/bash -c 'set -eu;
+      test -n "${HOME:-}";
+      case "$HOME" in /*) ;; *) exit 1;; esac;
+      home=$(cd -P -- "$HOME" && pwd -P);
+      test "$home" != /;
+      dest="$home/git-deployment-test";
+      test -f pilot.txt;
+      test ! -L "$dest";
+      umask 077;
+      mkdir -p -- "$dest";
+      test "$(cd -P -- "$dest" && pwd -P)" = "$dest";
+      test ! -L "$dest/pilot.txt";
+      tmp=$(mktemp "$dest/.pilot.XXXXXX");
+      trap "rm -f -- \"\$tmp\"" EXIT;
+      cp -- pilot.txt "$tmp";
+      cmp -s -- pilot.txt "$tmp";
+      mv -fT -- "$tmp" "$dest/pilot.txt";
+      cmp -s -- pilot.txt "$dest/pilot.txt"'
